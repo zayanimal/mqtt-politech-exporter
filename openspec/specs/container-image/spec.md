@@ -6,18 +6,18 @@ Docker-образ экспортера: сборка, запуск, пользо
 ## Requirements
 
 ### Requirement: Воспроизводимая сборка образа
-Система SHALL собираться в Docker-образ командой `docker build .` из чистого клона репозитория без установленных на хосте JDK и Maven.
+Система SHALL собираться в Docker-образ командой `docker build .` из клона репозитория, в котором предварительно собран jar (`mvn package`); сам Dockerfile SHALL NOT выполнять сборку проекта, а только копировать jar из `target/`.
 
-#### Scenario: Сборка из исходников
-- **WHEN** выполняется `docker build -t mqtt-politech-exporter .`
+#### Scenario: Сборка из готового jar
+- **WHEN** выполнен `mvn package` и затем `docker build -t mqtt-politech-exporter .`
 - **THEN** сборка завершается успешно и образ содержит fat jar приложения
 
-#### Scenario: Кэш зависимостей
-- **WHEN** изменены только файлы в `src/`
-- **THEN** слой с загруженными Maven-зависимостями берётся из кэша
+#### Scenario: Jar не собран
+- **WHEN** `docker build .` запущен без `target/mqtt-politech-exporter-1.0.0.jar`
+- **THEN** сборка завершается ошибкой копирования jar
 
 ### Requirement: Компактный и безопасный runtime
-Образ SHALL содержать только JRE 17 и jar приложения, а процесс SHALL запускаться от непривилегированного пользователя.
+Образ SHALL основываться на JDK 25 (`eclipse-temurin:25-jdk`) и содержать только jar приложения и сертификат, а процесс SHALL запускаться от непривилегированного пользователя.
 
 #### Scenario: Пользователь процесса
 - **WHEN** контейнер запущен
@@ -25,7 +25,11 @@ Docker-образ экспортера: сборка, запуск, пользо
 
 #### Scenario: Отсутствие инструментов сборки
 - **WHEN** проверяется содержимое образа
-- **THEN** в нём нет Maven, JDK и исходников
+- **THEN** в нём нет Maven и исходников
+
+#### Scenario: Версия Java
+- **WHEN** в контейнере выполняется `java -version`
+- **THEN** используется JDK 25
 
 ### Requirement: Конфигурация через окружение
 Контейнер SHALL получать все настройки через переменные окружения; секреты (`POLITECH_EXPORTER_MQTT_PASSWORD`, `POLITECH_EXPORTER_MQTT_USER_UUID`, `POLITECH_EXPORTER_AUTH_EMAIL`, `POLITECH_EXPORTER_AUTH_PASSWORD`) SHALL NOT встраиваться в образ.

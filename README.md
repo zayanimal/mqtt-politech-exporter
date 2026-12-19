@@ -37,8 +37,9 @@ prometheus.yml:
 | `POLITECH_EXPORTER_AUTH_PASSWORD` | — | пароль для автообновления токена, **секрет** |
 
 ## Docker
-Образ собирается из исходников (нужен только Docker, JDK и Maven на хосте не требуются):
+Образ только упаковывает готовый jar: сначала нужно собрать проект (на хосте нужны JDK 25 и Maven), затем образ:
 
+    mvn clean package
     docker build -t mqtt-politech-exporter .
     docker run -d --name mqtt-politech-exporter -p 9400:9400 \
       --env-file .env \
