@@ -1,0 +1,29 @@
+schema: spec-driven
+
+context: |
+  Проект: mqtt-politech-exporter — Prometheus-экспортер статуса насосных контроллеров.
+  Поток: MQTT-брокер (TLS, MQTT 3.1.1) -> StatusClient -> PumpMetrics -> HTTP /metrics -> Prometheus/Grafana.
+  Стек: Java 17 (release), сборка JDK 25 через toolchains, Maven + shade (fat jar),
+  HiveMQ MQTT Client 1.4.2, Jackson, Prometheus client 1.3.5 (httpserver), slf4j-simple, Lombok (только `val`/`var`).
+  Пакеты (ru.politech.pump): Main, config (Config), dto (PumpStatus, Metric), metrics (PumpMetrics), service (StatusClient).
+  Конфигурация только через переменные окружения. Тестов нет. Язык логов, javadoc и документации — русский.
+  Топики: подписка /dev/<user>/+/status/#, команда /dev/<user>/<device>/in/freq/0.
+
+# Project context (optional)
+# This is shown to AI when creating artifacts.
+# Add your tech stack, conventions, style guides, domain knowledge, etc.
+# Example:
+#   context: |
+#     Tech stack: TypeScript, React, Node.js
+#     We use conventional commits
+#     Domain: e-commerce platform
+
+# Per-artifact rules (optional)
+# Add custom rules for specific artifacts.
+# Example:
+#   rules:
+#     proposal:
+#       - Keep proposals under 500 words
+#       - Always include a "Non-goals" section
+#     tasks:
+#       - Break tasks into chunks of max 2 hours
